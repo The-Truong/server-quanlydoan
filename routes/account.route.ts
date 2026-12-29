@@ -1,7 +1,11 @@
 import { Router } from "express";
 import * as accountController from "../controllers/account.controller";
+import * as accountValidate from "../validates/account.validate";
+
 const router = Router();
 
-router.post('/register', accountController.registerPost);
+router.post('/register', 
+  accountValidate.registerPost, 
+  accountController.registerPost);
 
 export default router;
