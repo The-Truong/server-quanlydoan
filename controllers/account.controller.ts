@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import AccountAdmin from "../models/account-admin.model";
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 
 export const registerPost = async (req: Request, res: Response) => {
   try {
@@ -33,6 +34,70 @@ export const registerPost = async (req: Request, res: Response) => {
     res.json({
       code: "error",
       message: "Đăng ký thất bại",
+    })
+  }
+}
+
+export const loginPost = async (req: Request, res: Response) => {
+  try {
+    const { email, password } = req.body;
+    
+    const existAccount = await AccountAdmin.findOne({
+      email: email,
+    })
+
+    if(!existAccount){
+      res.json({
+        code: "error",
+        message: "Email không tồn tại trong hệ thống!",
+      })
+      return;
+    }
+    
+    const isMatchPassword = await bcrypt.compareSync(password, `${existAccount.password}`);  
+    if(!isMatchPassword){
+      res.json({
+        code: "error",
+        message: "Sai mật khẩu!",
+      })
+      return;
+    }
+
+    if(existAccount.status != "active") {
+      res.json({
+        code: "error",
+        message: "Tài khoản chưa được kích hoạt!",
+      })
+      return;
+    }
+
+    const token = jwt.sign(
+      {
+        id: existAccount.id,
+        email: existAccount.email,
+      },
+      `${process.env.JWT_SECRET}`,
+      {
+        expiresIn: '1d',
+      }
+    );
+    
+    res.cookie('token', token, {
+      maxAge: 24 * 60 * 60 * 1000,
+      httpOnly: true, //chỉ cho phép gửi bên server
+      secure: process.env.NODE_ENV === "production", //chỉ cho phép gửi trên https
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax", // cho phép khác tên miền
+    });
+
+    res.json({
+      code: "success",
+      message: "Đăng nhập thành công!",
+    });
+  } catch (error) {
+    console.log(error);
+    res.json({
+      code: "error",
+      message: "Đã có lỗi xảy ra!"
     })
   }
 }

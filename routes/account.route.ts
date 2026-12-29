@@ -8,4 +8,8 @@ router.post('/register',
   accountValidate.registerPost, 
   accountController.registerPost);
 
+router.post('/login', 
+  accountValidate.loginPost, 
+  accountController.loginPost);
+
 export default router;

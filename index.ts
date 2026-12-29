@@ -13,9 +13,10 @@ connectDB();
 
 // cấu hình cors
 app.use(cors({
-  origin: '*', // cho phép truy cập từ localhost:3000
-  methods: ['GET', 'POST', 'PUT', 'DELETE'], // cho phép các phương thức GET, POST, PUT, và DELETE
-  allowedHeaders: ['Content-Type', 'Authorization'], // cho phép header Content-Type và Authorization
+  origin: 'http://localhost:3000', //đường dẫn frontend của bạn
+  credentials: true, // cho phép gửi dữ liệu cookie
+  methods: ["GET", "POST", "PATCH", "DELETE"],
+  allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 
 // cho phép gửi data lên ở dạng json
