@@ -101,3 +101,16 @@ export const loginPost = async (req: Request, res: Response) => {
     })
   }
 }
+
+export const logout = async (req: Request, res: Response) => {
+  try {
+    res.clearCookie("token");
+    res.redirect(`http://localhost:3000/admin/account/login`);
+  } catch (error) {
+    console.log(error);
+    res.json({
+      code: "error",
+      message: "Đăng xuất không thành công!"
+    })
+  }
+}
