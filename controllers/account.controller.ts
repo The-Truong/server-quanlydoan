@@ -105,7 +105,10 @@ export const loginPost = async (req: Request, res: Response) => {
 export const logout = async (req: Request, res: Response) => {
   try {
     res.clearCookie("token");
-    res.redirect(`http://localhost:3000/admin/account/login`);
+    res.json({
+      code: "success",
+      message: "Đăng xuất thành công!"
+    })
   } catch (error) {
     console.log(error);
     res.json({

@@ -1,7 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import jwt from 'jsonwebtoken';
 import AccountAdmin from "../models/account-admin.model";
-import { pathClient } from "../configs/variable.config";
 
 export const check = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -31,16 +30,20 @@ export const check = async (req: Request, res: Response, next: NextFunction) => 
         });
         return;
       }
-  
+      
       res.locals.account = existAccount;
-  
-      // const role = await Role.findOne({
-      //   _id: existAccount.role,
-      // })
-  
-      // res.locals.role = role;
-      // res.locals.pers = role.permissions;
-      next();
+      const infoAccout = {
+        id: existAccount._id,
+        email: existAccount.email,
+        fullName: existAccount.fullName,
+        avatar: existAccount.avatar,
+      }
+      res.json({
+        code: "success",
+        message: "Đăng nhập thành công",
+        account: infoAccout
+      })
+    
     }catch (error) {
       console.log(error);
       res.clearCookie("token");
