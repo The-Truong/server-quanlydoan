@@ -849,6 +849,11 @@ negotiator@^1.0.0:
   dependencies:
     content-type "^2.1.0"
 
+nodemailer@^11.4.1:
+  version "11.4.1"
+  resolved "https://registry.yarnpkg.com/nodemailer/-/nodemailer-11.4.1.tgz#83c5fb938f8542b64274ca24488f8e0f8d6f8a26"
+  integrity sha512-Vfj6SpGMgdMBoWm9YD3Z90aNNc8Aln5fUYFeaBebKzcAsgTJ1oBqqW/QqtQOHVbBlyMkl+6W/1ms2B7tz7K+zg==
+
 nodemon@^3.1.15:
   version "3.1.15"
   resolved "https://registry.npmjs.org/nodemon/-/nodemon-3.1.15.tgz"
