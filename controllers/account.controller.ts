@@ -265,3 +265,98 @@ export const forgotPasswordPost = async (req: Request, res: Response) => {
     message: "Gửi mã OTP thành công"
   })
 }
+
+export const otpPasswordPost = async (req: Request, res: Response) => {
+  try {
+    const { otp, email } = req.body;
+  
+    const existRecord = await ForgotPassword.findOne({
+      email: email,
+      otp: otp
+    })
+
+    if(!existRecord){
+      res.json({
+        code: "error",
+        message: "Mã OTP không chính xác!"
+      })
+      return;
+    }
+
+    const existAccount: any = await AccountAdmin.findOne({
+      email: email,
+    });
+
+    const token = jwt.sign(
+      {
+        id: existAccount.id,
+        email: existAccount.email,
+      },
+      `${process.env.JWT_SECRET}`,
+      {
+        expiresIn: '1d',
+      }
+    );
+    
+    res.cookie('token', token, {
+      maxAge: 24 * 60 * 60 * 1000,
+      httpOnly: true, //chỉ cho phép gửi bên server
+      secure: process.env.NODE_ENV === "production", //chỉ cho phép gửi trên https
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax", // cho phép khác tên miền
+    });
+
+    res.json({
+      code: "success",
+      message: "Xác thực thành công!",
+    });
+  } catch (error) {
+    console.log(error);
+    res.json({
+      code: "error",
+      message: "Có lỗi xảy ra!",
+    });
+  }
+  
+}
+
+export const resetPasswordPost = async (req: Request, res: Response) => {
+  try {
+    const { password } = req.body;
+    const { token } = req.cookies;
+    
+    const decoded = jwt.verify(token, `${process.env.JWT_SECRET}`) as jwt.JwtPayload;
+    const { id, email } = decoded;
+        
+    const existAccount = await AccountAdmin.findOne({
+      _id: id,
+      email: email,
+      status: "active"
+    })
+
+    if(!existAccount){
+      res.clearCookie("token");
+      res.json({
+        code: "error",
+        message: "Không tìm thấy tài khoản!",
+      })
+      return;
+    }
+
+    const salt = bcrypt.genSaltSync(10); // tạo chuỗi ngẫu nhiên 10 ký tự
+    const hashPassword = bcrypt.hashSync(password, salt);
+
+    existAccount.password = hashPassword;
+    await existAccount.save();
+
+    res.json({
+      code: "success",
+      message: "Đổi mật khẩu thành công",
+    })
+  } catch (error) {
+    console.log(error);
+    res.json({
+      code: "error",
+      message: "Dữ liệu không hợp lệ!",
+    })
+  }
+}

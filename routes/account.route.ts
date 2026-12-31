@@ -16,4 +16,8 @@ router.get('/logout', accountController.logout);
 
 router.post('/forgot-password', accountController.forgotPasswordPost);
 
+router.post('/otp-password', accountController.otpPasswordPost);
+
+router.post('/reset-password', accountController.resetPasswordPost);
+
 export default router;
