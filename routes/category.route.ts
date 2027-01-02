@@ -21,4 +21,5 @@ router.patch('/edit/:id',
   upload.single('avatar'),
   categoryController.editPatch);
 
+router.patch('/delete/:id', categoryController.deletePatch);
 export default router;

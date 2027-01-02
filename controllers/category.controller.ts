@@ -220,3 +220,36 @@ export const editPatch = async (req: Request, res: Response) => {
     })
   }
 }
+
+export const deletePatch = async (req: Request, res: Response) => {
+  try {
+    const id = req.params.id;
+    const categoryDetail = await Category.findById(id);
+    if(!categoryDetail){
+      res.json({
+        code: "error",
+        message: "Danh mục không tồn tại!",
+      })
+      return;
+    }
+
+    await Category.updateOne({
+      _id: id
+    }, {
+      deleted: true,
+      deletedBy: res.locals.account.id,
+      deletedAt: Date.now(),
+    });
+
+    res.json({
+      code: "success",
+      message: "Xóa danh mục thành công!"
+    })
+  } catch (error) {
+    console.log("lỗi " + error);
+    res.json({
+      code: "error",
+      message: "Dữ liệu không hợp lệ!"
+    })
+  }
+}
