@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
-const AccountAdmin = require('../../models/account-admin.model');
-const Role = require('../../models/role.model')
+import { AccountRequest } from "../../interfaces/request.interface";
+import AccountAdmin from "../../models/account-admin.model";
 
 export const verifyToken = async (
   req: Request, 
@@ -30,13 +30,13 @@ export const verifyToken = async (
     }
 
     res.locals.account = existAccount;
+    
+    // const role = await Role.findOne({
+    //   _id: existAccount.role,
+    // })
 
-    const role = await Role.findOne({
-      _id: existAccount.role,
-    })
-
-    res.locals.role = role;
-    res.locals.pers = role.permissions;
+    // res.locals.role = role;
+    // res.locals.pers = role.permissions;
     next();
   }catch (error) {
     console.log(error);

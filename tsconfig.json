@@ -6,6 +6,11 @@
     "esModuleInterop": true,      //dùng import thay require
     "resolveJsonModule": true,    //cho phép import file JSON
     "strict": true,                //bật chế độ kiếm tra chặt chẽ
+    "typeRoots": ["./node_modules/@types", "./types"],
     "ignoreDeprecations": "6.0"
-  }
+  },
+  "ts-node": {
+    "files": true
+  },
+  "include": ["**/*.ts", "types/**/*.d.ts"]
 }
