@@ -253,3 +253,61 @@ export const deletePatch = async (req: Request, res: Response) => {
     })
   }
 }
+
+export const changeMultiPatch = async (req: Request, res: Response) => {
+  try {
+    const adminId = res.locals.account.id;
+    const { listId, option } = req.body;
+
+    switch (option) {
+      case "active":
+      case "inactive":
+        // if(!checkPermission(res, "category-edit")) return;
+
+        await Category.updateMany({
+          _id: { 
+            $in: listId
+          }
+        }, {
+          status: option,
+          updatedBy: adminId,
+          updatedAt: Date.now(),
+        })
+        res.json({
+          code: "success",
+          message: "Đã cập nhật trạng thái!"
+        })
+        break;
+      case "delete":
+        // if(!checkPermission(res, "category-delete")) return;
+
+        await Category.updateMany({
+          _id: { 
+            $in: listId
+          }
+        }, {
+          deleted: true,
+          deletedBy: adminId,
+          deletedAt: Date.now(),
+        })
+        res.json({
+          code: "success",
+          message: "Đã xóa!"
+        })
+        break;
+      default:
+        res.json({
+          code: "error",
+          message: "Hành động không hợp lệ!"
+        })
+        break;
+    }
+    
+  } catch (error) {
+    console.log("lỗi " + error);
+    res.json({
+      code: "error",
+      message: "Dữ liệu không hợp lệ!"
+    })
+  }
+}
